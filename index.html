@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil de Inversión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --ink: #1A1916;
+    --ink-muted: #6B6860;
+    --ink-faint: #B0AEA8;
+    --accent: #1B3A2D;
+    --accent-light: #E8F0EB;
+    --accent-mid: #2E6B4F;
+    --border: #E2DFD8;
+    --gold: #C4923A;
+    --gold-light: #FDF4E7;
+    --danger: #8B2E2E;
+    --danger-light: #FBF0F0;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+  }
+
+  /* Header */
+  .site-header {
+    width: 100%;
+    max-width: 640px;
+    padding: 36px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .header-rule {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 32px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Card */
+  .card {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 40px;
+    animation: fadeUp .4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    background: var(--accent-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+
+  .question-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .question-sub {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s ease;
+    background: var(--surface);
+    text-align: left;
+    width: 100%;
+  }
+
+  .opt:hover {
+    border-color: var(--accent-mid);
+    background: var(--accent-light);
+  }
+
+  .opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .opt-marker {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt.selected .opt-marker {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .opt.selected .opt-marker::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+  }
+
+  .opt-body { flex: 1; }
+
+  .opt-text {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .opt-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  /* Input */
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+    transition: border-color .2s;
+    outline: none;
+    margin-bottom: 24px;
+  }
+
+  .text-input:focus { border-color: var(--accent); background: var(--surface); }
+
+  textarea.text-input { resize: none; line-height: 1.6; }
+
+  /* Alert box */
+  .insight-box {
+    background: var(--gold-light);
+    border: 1px solid #E8C97A;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--gold);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .insight-box strong { font-weight: 500; display: block; margin-bottom: 2px; color: #8B6020; }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-back {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 0;
+    font-weight: 400;
+    transition: color .2s;
+  }
+
+  .btn-back:hover { color: var(--ink); }
+  .btn-back:disabled { opacity: .3; cursor: default; }
+
+  .btn-next {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+
+  .btn-next:hover { background: #122A1E; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  /* Result */
+  .result-hidden { display: none; }
+
+  .result-card {
+    width: 100%;
+    max-width: 640px;
+    animation: fadeUp .5s ease both;
+  }
+
+  .result-hero {
+    background: var(--accent);
+    border-radius: 16px 16px 0 0;
+    padding: 40px 40px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+  }
+
+  .result-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    left: 40px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+
+  .result-label {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .6;
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+
+  .result-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+
+  .result-perfil {
+    font-size: 14px;
+    opacity: .75;
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .score-pill {
+    background: rgba(255,255,255,.15);
+    border-radius: 8px;
+    padding: 10px 20px;
+    text-align: center;
+  }
+
+  .score-pill-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .score-pill-label {
+    font-size: 11px;
+    opacity: .6;
+    margin-top: 2px;
+  }
+
+  .score-bar-wrap { flex: 1; }
+
+  .score-bar-label {
+    font-size: 11px;
+    opacity: .5;
+    margin-bottom: 6px;
+  }
+
+  .score-bar-track {
+    height: 6px;
+    background: rgba(255,255,255,.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 3px;
+    transition: width .8s ease .2s;
+  }
+
+  .result-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    padding: 32px 40px;
+  }
+
+  .result-section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .kpi {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .kpi-l { font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; }
+  .kpi-v { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+
+  /* Traits */
+  .trait-list { margin-bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+
+  .trait-row { display: flex; align-items: center; gap: 12px; }
+
+  .trait-name {
+    font-size: 12px;
+    color: var(--ink-muted);
+    width: 140px;
+    flex-shrink: 0;
+    font-weight: 300;
+  }
+
+  .trait-track {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .trait-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width .7s ease .3s;
+  }
+
+  /* Allocation */
+  .alloc-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .alloc-legends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .alloc-leg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .alloc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Notes */
+  .notes-block {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  /* Horizon callout */
+  .horizon-note {
+    background: var(--danger-light);
+    border: 1px solid #E8C0C0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--danger);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .horizon-note strong {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* CTA */
+  .result-cta {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cta-text {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+    font-weight: 300;
+  }
+
+  .cta-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .card, .result-hero, .result-body { padding: 24px 20px; }
+    .question-title { font-size: 19px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .result-name { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Asesoría financiera</div>
+  <div class="header-rule"></div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-meta">
+    <span id="step-label">Paso 1 de 6</span>
+    <span id="step-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- FORMULARIO -->
+<div class="card" id="form-card">
+
+  <!-- STEP 0: Datos básicos -->
+  <div class="step" id="step-0">
+    <span class="step-tag">Antes de arrancar</span>
+    <h2 class="question-title">¿Cuál es tu nombre?</h2>
+    <p class="question-sub">Esta encuesta es para entender tu perfil como inversor. No hay respuestas correctas ni incorrectas.</p>
+    <label class="field-label">Nombre</label>
+    <input class="text-input" id="q-nombre" type="text" placeholder="Ej: Manuel" autocomplete="off" />
+    <label class="field-label">¿Cuánto capital aproximado tenés para invertir?</label>
+    <div class="options" data-q="patrimonio">
+      <button class="opt" data-val="1" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Hasta USD 10.000</div></div></button>
+      <button class="opt" data-val="2" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">USD 10.000 – 50.000</div></div></button>
+      <button class="opt" data-val="3" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">USD 50.000 – 150.000</div></div></button>
+      <button class="opt" data-val="4" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Más de USD 150.000</div></div></button>
+    </div>
+  </div>
+
+  <!-- STEP 1: Objetivo -->
+  <div class="step" id="step-1" style="display:none">
+    <span class="step-tag">Tu objetivo</span>
+    <h2 class="question-title">¿Qué querés lograr con tus inversiones?</h2>
+    <p class="question-sub">Elegí el que más se acerca a lo que te quitaría el sueño si no lo lograras.</p>
+    <div class="options" data-q="objetivo">
+      <button class="opt" data-val="preservar" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">No perder — quiero que mi dinero no pierda valor</div><div class="opt-hint">Preservación de capital en dólares</div></div></button>
+      <button class="opt" data-val="rentas" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Cobrar intereses o dividendos regulares</div><div class="opt-hint">Generación de renta mensual o trimestral</div></div></button>
+      <button class="opt" data-val="crecer" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Hacer crecer el capital a largo plazo</div><div class="opt-hint">Acepto volatilidad si el resultado final es bueno</div></div></button>
+      <button class="opt" data-val="especular" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Aprovechar oportunidades específicas</div><div class="opt-hint">Me gusta el riesgo calculado y estar activo en el mercado</div></div></button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Horizonte REAL -->
+  <div class="step" id="step-2" style="display:none">
+    <span class="step-tag">Tu horizonte real</span>
+    <h2 class="question-title">¿En cuánto tiempo podrías necesitar este dinero?</h2>
+    <p class="question-sub">Pensá en el peor escenario posible — una emergencia, una oportunidad de negocio, algo imprevisto. No el ideal, el real.</p>
+    <div class="options" data-q="horizonte">
+      <button class="opt" data-val="corto" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Menos de 1 año</div><div class="opt-hint">Podría necesitarlo en cualquier momento</div></div></button>
+      <button class="opt" data-val="medio" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Entre 1 y 3 años</div><div class="opt-hint">Plazo medio, con posible uso a mediano plazo</div></div></button>
+      <button class="opt" data-val="largo" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">3 a 7 años — dinero que no voy a tocar</div><div class="opt-hint">Podría aguantar caídas sin necesidad de vender</div></div></button>
+      <button class="opt" data-val="muyLargo" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Más de 7 años</div><div class="opt-hint">Ahorro estructural, jubilación o herencia</div></div></button>
+    </div>
+
+    <div class="insight-box" id="horizonte-insight" style="display:none;margin-top:20px">
+      <strong>Una cosa importante sobre el horizonte</strong>
+      <span id="horizonte-insight-text"></span>
+    </div>
+  </div>
+
+  <!-- STEP 3: Volatilidad -->
+  <div class="step" id="step-3" style="display:none">
+    <span class="step-tag">Tu reacción real</span>
+    <h2 class="question-title">Tu cartera cae 20% en un mes. ¿Qué hacés?</h2>
+    <p class="question-sub">Una caída así pasó en 2022, en 2020, en 2018. Es parte del ciclo normal. Lo importante es saber cómo reaccionás realmente — no cómo te gustaría reaccionar.</p>
+    <div class="options" data-q="caida">
+      <button class="opt" data-val="vende" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Vendo todo o la mayor parte para parar la pérdida</div><div class="opt-hint">La tranquilidad vale más que el upside potencial</div></div></button>
+      <button class="opt" data-val="llama" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Llamo a mi asesor muy preocupado y revisamos todo</div><div class="opt-hint">Necesito entender qué está pasando antes de decidir</div></div></button>
+      <button class="opt" data-val="aguanta" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Lo monitoreo de cerca pero aguanto</div><div class="opt-hint">Confío en la tesis original, aunque me incomoda</div></div></button>
+      <button class="opt" data-val="aprovecha" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Veo si puedo sumar más posición en la baja</div><div class="opt-hint">Las caídas son oportunidades si la tesis no cambió</div></div></button>
+    </div>
+    <div style="margin-top:20px">
+      <h2 class="question-title" style="font-size:18px">¿Cuánto podés perder en un año sin que afecte tu vida?</h2>
+      <p class="question-sub" style="margin-top:8px">No en teoría — en la práctica, sin que cambies tu rutina ni pierdas el sueño.</p>
+      <div class="options" data-q="perdida" style="margin-top:12px">
+        <button class="opt" data-val="5" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Hasta 5% — más que eso me afectaría mucho</div></div></button>
+        <button class="opt" data-val="15" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Hasta 15% — tolero algo de volatilidad</div></div></button>
+        <button class="opt" data-val="30" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Hasta 30% — entiendo que hay años malos</div></div></button>
+        <button class="opt" data-val="mas" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Más de 30% — estoy en esto a largo plazo</div></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Experiencia -->
+  <div class="step" id="step-4" style="display:none">
+    <span class="step-tag">Tu experiencia</span>
+    <h2 class="question-title">¿Con qué instrumentos ya trabajaste?</h2>
+    <p class="question-sub">Elegí el más complejo con el que tuviste experiencia real — no solo que hayas escuchado hablar.</p>
+    <div class="options" data-q="experiencia">
+      <button class="opt" data-val="bancario" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Solo productos bancarios — plazo fijo, caja de ahorro</div></div></button>
+      <button class="opt" data-val="fondos" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Fondos comunes, bonos o dólar MEP</div></div></button>
+      <button class="opt" data-val="acciones" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Acciones, CEDEARs u obligaciones negociables</div></div></button>
+      <button class="opt" data-val="avanzado" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Opciones, futuros o estrategias estructuradas</div></div></button>
+    </div>
+    <div style="margin-top:20px">
+      <h2 class="question-title" style="font-size:18px">¿Qué tanto querés participar en las decisiones?</h2>
+      <p class="question-sub" style="margin-top:8px">Esto define cuánto tiempo y energía querés dedicarle a tu cartera.</p>
+      <div class="options" data-q="participacion" style="margin-top:12px">
+        <button class="opt" data-val="delega" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Delego todo — confío en el asesor y quiero resultados</div></div></button>
+        <button class="opt" data-val="informa" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Quiero estar informado, pero apruebo las recomendaciones</div></div></button>
+        <button class="opt" data-val="opina" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Me gusta opinar y discutir las decisiones</div></div></button>
+        <button class="opt" data-val="decide" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Decido yo — uso al asesor para validar mis ideas</div></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: Contexto -->
+  <div class="step" id="step-5" style="display:none">
+    <span class="step-tag">Contexto personal</span>
+    <h2 class="question-title">¿Tenés compromisos financieros importantes en los próximos 2 años?</h2>
+    <p class="question-sub">Casa, auto, educación, negocio, viaje importante — cualquier cosa que pueda necesitar este capital.</p>
+    <div class="options" data-q="compromisos">
+      <button class="opt" data-val="muchos" data-score="1"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Sí, varios — podría necesitar este dinero</div></div></button>
+      <button class="opt" data-val="alguno" data-score="2"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Uno puntual, pero manejable</div></div></button>
+      <button class="opt" data-val="pocos" data-score="3"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Ninguno relevante en el corto plazo</div></div></button>
+      <button class="opt" data-val="libre" data-score="4"><div class="opt-marker"></div><div class="opt-body"><div class="opt-text">Capital completamente libre, sin compromisos</div></div></button>
+    </div>
+    <div style="margin-top:24px">
+      <h2 class="question-title" style="font-size:18px">¿Algo más que tu asesor debería saber?</h2>
+      <p class="question-sub" style="margin-top:8px">Contexto personal, situación familiar, algo que pasó antes — lo que sea relevante.</p>
+      <textarea class="text-input" id="q-notas" rows="3" placeholder="Opcional — escribí lo que quieras que tenga en cuenta..." style="margin-top:12px"></textarea>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-back" id="btn-back" onclick="nav(-1)" disabled>← Atrás</button>
+    <button class="btn-next" id="btn-next" onclick="nav(1)">Continuar →</button>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="result-hidden" id="result">
+  <div class="result-card">
+    <div class="result-hero">
+      <div class="result-label">Tu perfil de inversor</div>
+      <div class="result-name" id="r-name"></div>
+      <div class="result-perfil" id="r-perfil-desc"></div>
+      <div class="score-row">
+        <div class="score-pill">
+          <div class="score-pill-num" id="r-score"></div>
+          <div class="score-pill-label">puntos</div>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-label">Nivel de riesgo</div>
+          <div class="score-bar-track">
+            <div class="score-bar-fill" id="r-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-body">
+      <div class="result-section-title">Resumen de tu perfil</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-l">Objetivo</div><div class="kpi-v" id="r-objetivo"></div></div>
+        <div class="kpi"><div class="kpi-l">Horizonte real</div><div class="kpi-v" id="r-horizonte"></div></div>
+        <div class="kpi"><div class="kpi-l">Tolerancia a pérdida</div><div class="kpi-v" id="r-tolerancia"></div></div>
+        <div class="kpi"><div class="kpi-l">Participación</div><div class="kpi-v" id="r-participacion"></div></div>
+      </div>
+
+      <div id="horizonte-warning" style="display:none"></div>
+
+      <div class="result-section-title">Perfil de rasgos</div>
+      <div class="trait-list">
+        <div class="trait-row"><div class="trait-name">Tolerancia al riesgo</div><div class="trait-track"><div class="trait-fill" id="tr-riesgo" style="background:#1B3A2D;width:0%"></div></div></div>
+        <div class="trait-row"><div class="trait-name">Horizonte temporal</div><div class="trait-track"><div class="trait-fill" id="tr-horizonte" style="background:#2E6B4F;width:0%"></div></div></div>
+        <div class="trait-row"><div class="trait-name">Experiencia</div><div class="trait-track"><div class="trait-fill" id="tr-exp" style="background:#C4923A;width:0%"></div></div></div>
+        <div class="trait-row"><div class="trait-name">Liquidez requerida</div><div class="trait-track"><div class="trait-fill" id="tr-liq" style="background:#8B2E2E;width:0%"></div></div></div>
+      </div>
+
+      <div class="result-section-title">Asignación sugerida</div>
+      <div class="alloc-bar" id="r-alloc-bar"></div>
+      <div class="alloc-legends" id="r-alloc-leg"></div>
+
+      <div class="result-section-title">Notas</div>
+      <div class="notes-block" id="r-notas"></div>
+
+      <div class="result-cta">
+        <div class="cta-text">Encuesta preparada por</div>
+        <div class="cta-name">Tu asesor financiero</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = 6;
+let current = 0;
+const ans = {};
+
+const perfiles = {
+  conservador: { min:0,  max:27, label:'Conservador',           desc:'Tu prioridad es no perder. Priorizamos instrumentos de renta fija y baja volatilidad.' },
+  moderado:    { min:28, max:35, label:'Moderado',              desc:'Buscás un balance entre estabilidad y crecimiento. Una cartera diversificada es tu lugar.' },
+  crecimiento: { min:36, max:43, label:'Crecimiento',           desc:'Aceptás volatilidad a cambio de mayor retorno esperado. El largo plazo es tu aliado.' },
+  agresivo:    { min:44, max:99, label:'Dinámico / Especulador', desc:'Alta tolerancia al riesgo con horizonte largo o búsqueda activa de oportunidades.' },
+};
+
+const allocs = {
+  conservador: [{l:'Renta fija USD (ONs, bonos)',p:55,c:'#1B3A2D'},{l:'CEDEARs defensivos',p:20,c:'#2E6B4F'},{l:'Fondos / liquidez',p:15,c:'#888'},{l:'Acciones locales',p:10,c:'#C4923A'}],
+  moderado:    [{l:'CEDEARs diversificados',p:38,c:'#2E6B4F'},{l:'Renta fija USD',p:32,c:'#1B3A2D'},{l:'Acciones locales',p:20,c:'#C4923A'},{l:'Liquidez',p:10,c:'#888'}],
+  crecimiento: [{l:'CEDEARs y acciones',p:55,c:'#2E6B4F'},{l:'Renta fija USD',p:25,c:'#1B3A2D'},{l:'Temáticos / convicción',p:15,c:'#C4923A'},{l:'Liquidez',p:5,c:'#888'}],
+  agresivo:    [{l:'CEDEARs y acciones',p:60,c:'#2E6B4F'},{l:'Temáticos / convicción',p:25,c:'#C4923A'},{l:'Renta fija USD',p:10,c:'#1B3A2D'},{l:'Liquidez',p:5,c:'#888'}],
+};
+
+const labelObjetivo = {preservar:'Preservación de capital',rentas:'Generación de rentas',crecer:'Crecimiento a largo plazo',especular:'Oportunidades / especulativo'};
+const labelHorizonte = {corto:'Corto plazo — menos de 1 año',medio:'Medio plazo — 1 a 3 años',largo:'Largo plazo — 3 a 7 años',muyLargo:'Muy largo plazo — más de 7 años'};
+const labelTolerancia = {'5':'Muy baja (máx -5% anual)','15':'Baja-media (máx -15% anual)','30':'Media-alta (máx -30% anual)',mas:'Alta (más de -30% tolerable)'};
+const labelParticipacion = {delega:'Delega totalmente',informa:'Quiere estar informado',opina:'Opina activamente',decide:'Decide él mismo'};
+
+const horizInsights = {
+  corto: 'Con menos de 1 año de horizonte, los activos de renta variable tienen poco tiempo de recuperarse ante una caída. Priorizaremos instrumentos de alta liquidez.',
+  medio: 'En 1-3 años, hay margen para algo de renta variable, pero la volatilidad puede ser un problema si necesitás el dinero en un mal momento.',
+  largo: 'Con 3-7 años, podés absorber ciclos bajistas sin necesidad de vender. Esto abre el universo de inversión significativamente.',
+  muyLargo: 'Más de 7 años es el horizonte ideal para maximizar la prima de riesgo del equity. La volatilidad del día a día pierde relevancia.',
+};
+
+document.querySelectorAll('.opt').forEach(o => {
+  o.addEventListener('click', function() {
+    const g = this.closest('.options');
+    g.querySelectorAll('.opt').forEach(x => x.classList.remove('selected'));
+    this.classList.add('selected');
+    const q = g.dataset.q;
+    ans[q] = { val: this.dataset.val, score: parseInt(this.dataset.score) };
+    if (q === 'horizonte') {
+      const box = document.getElementById('horizonte-insight');
+      document.getElementById('horizonte-insight-text').textContent = horizInsights[this.dataset.val] || '';
+      box.style.display = 'block';
+    }
+  });
+});
+
+function score() {
+  return ['patrimonio','objetivo','horizonte','caida','perdida','experiencia','participacion','compromisos']
+    .reduce((s,k) => s + (ans[k]?.score || 0), 0);
+}
+
+function perfilKey(s) {
+  for (const [k,v] of Object.entries(perfiles)) if (s >= v.min && s <= v.max) return k;
+  return 'moderado';
+}
+
+function nav(dir) {
+  if (dir === 1 && current === STEPS - 1) { showResult(); return; }
+  document.getElementById('step-' + current).style.display = 'none';
+  current = Math.max(0, Math.min(STEPS - 1, current + dir));
+  const el = document.getElementById('step-' + current);
+  if (el) { el.style.display = ''; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  updateNav();
+}
+
+function updateNav() {
+  const pct = Math.round(current / (STEPS - 1) * 100);
+  document.getElementById('progress').style.width = pct + '%';
+  document.getElementById('step-pct').textContent = pct + '%';
+  document.getElementById('step-label').textContent = `Paso ${current + 1} de ${STEPS}`;
+  document.getElementById('btn-back').disabled = current === 0;
+  document.getElementById('btn-next').textContent = current === STEPS - 1 ? 'Ver mi perfil →' : 'Continuar →';
+}
+
+function showResult() {
+  document.getElementById('form-card').style.display = 'none';
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('step-pct').textContent = '100%';
+  document.getElementById('step-label').textContent = 'Completado';
+
+  const s = score();
+  const pk = perfilKey(s);
+  const p = perfiles[pk];
+  const nombre = document.getElementById('q-nombre').value || 'Tu perfil';
+
+  const res = document.getElementById('result');
+  res.classList.remove('result-hidden');
+
+  document.getElementById('r-name').textContent = nombre;
+  document.getElementById('r-perfil-desc').textContent = p.label + ' — ' + p.desc;
+  document.getElementById('r-score').textContent = s;
+
+  setTimeout(() => {
+    document.getElementById('r-bar').style.transition = 'width .8s ease';
+    document.getElementById('r-bar').style.width = Math.min((s / 52) * 100, 100) + '%';
+  }, 100);
+
+  document.getElementById('r-objetivo').textContent = labelObjetivo[ans.objetivo?.val] || '—';
+  document.getElementById('r-horizonte').textContent = labelHorizonte[ans.horizonte?.val] || '—';
+  document.getElementById('r-tolerancia').textContent = labelTolerancia[ans.perdida?.val] || '—';
+  document.getElementById('r-participacion').textContent = labelParticipacion[ans.participacion?.val] || '—';
+
+  // Horizonte vs objetivo mismatch warning
+  const hv = ans.horizonte?.val;
+  const ov = ans.objetivo?.val;
+  if (hv === 'corto' && (ov === 'crecer' || ov === 'especular')) {
+    const w = document.getElementById('horizonte-warning');
+    w.style.display = 'block';
+    w.innerHTML = `<div class="horizon-note"><strong>Atención: horizonte y objetivo no coinciden</strong>Querés hacer crecer el capital pero tu horizonte es menor a 1 año. Esto genera una tensión importante: los activos de crecimiento necesitan tiempo para absorber la volatilidad. Vale conversarlo con tu asesor antes de armar la cartera.</div>`;
+  }
+
+  const rScore = ((ans.caida?.score||1) + (ans.perdida?.score||1)) / 8 * 100;
+  const hScore = (ans.horizonte?.score||1) / 4 * 100;
+  const eScore = (ans.experiencia?.score||1) / 4 * 100;
+  const lScore = 100 - ((ans.compromisos?.score||2) / 4 * 100);
+
+  setTimeout(() => {
+    document.getElementById('tr-riesgo').style.transition = 'width .7s ease';
+    document.getElementById('tr-horizonte').style.transition = 'width .7s ease .1s';
+    document.getElementById('tr-exp').style.transition = 'width .7s ease .2s';
+    document.getElementById('tr-liq').style.transition = 'width .7s ease .3s';
+    document.getElementById('tr-riesgo').style.width = Math.round(rScore) + '%';
+    document.getElementById('tr-horizonte').style.width = Math.round(hScore) + '%';
+    document.getElementById('tr-exp').style.width = Math.round(eScore) + '%';
+    document.getElementById('tr-liq').style.width = Math.round(lScore) + '%';
+  }, 200);
+
+  const alloc = allocs[pk];
+  document.getElementById('r-alloc-bar').innerHTML = alloc.map(a =>
+    `<div style="width:${a.p}%;background:${a.c};height:100%"></div>`).join('');
+  document.getElementById('r-alloc-leg').innerHTML = alloc.map(a =>
+    `<div class="alloc-leg"><div class="alloc-dot" style="background:${a.c}"></div>${a.l} — ${a.p}%</div>`).join('');
+
+  const notas = document.getElementById('q-notas').value;
+  document.getElementById('r-notas').textContent = notas || 'Sin notas adicionales.';
+}
+
+updateNav();
+</script>
+</body>
+</html>
